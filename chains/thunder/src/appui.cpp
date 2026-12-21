@@ -27,7 +27,7 @@ namespace {
 const char* WALLET_NAME = "main";
 /** The LayerTwo read that stands for knowing the wallet's addresses: what tells a caller which outputs are the wallet's. */
 const char* WALLET_READ = "get_wallet_addresses";
-const char* VERSION_TEXT = "0.2.2 (thunder 0.19.1 compatible on mainnet, 0.18.2 on betanet)";
+const char* VERSION_TEXT = "0.2.3 (thunder 0.19.1 compatible on mainnet, 0.18.2 on betanet)";
 
 const UniValue NULLV;
 const UniValue& param(const UniValue& p, const std::string& key) { return p.isObject() ? p.find_value(key) : NULLV; }

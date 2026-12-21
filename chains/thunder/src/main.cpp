@@ -69,7 +69,7 @@ static void usage()
         "      --log-level-file <LOG_LEVEL_FILE>      [default: WARN]\n"
         "      --log-level <LOG_LEVEL>                [default: DEBUG]\n"
         "      --mainchain-grpc-url <URL>             [default: http://localhost:50051]\n"
-        "      --mainchain-grpc-ca-cert <PEM>         Extra CA for an https mainchain URL\n"
+        "      --mainchain-grpc-ca-cert <PEM>         Trust only this CA for an https mainchain URL (default: system roots)\n"
         "      --mnemonic-seed-phrase-path <PATH>     Path to a mnemonic seed phrase\n"
         "  -n, --net-addr <NET_ADDR>                  [default: 0.0.0.0:4009]\n"
         "      --network <NETWORK>                    mainnet | betanet | forknet | regtest | signet [default: mainnet]\n"
