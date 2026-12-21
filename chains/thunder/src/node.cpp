@@ -712,29 +712,23 @@ void Node::connect_tip_(Txn& t, const Header& h, const Body& b, const TwoWayPegD
     mempool_regenerate_proofs(t);
 }
 
-// net_task.rs:139-260
+// net_task.rs:139-260, with 3c26d98 (v0.19.3)
 void Node::disconnect_tip_(Txn& t)
 {
     auto tip_hash = state_.tip(t);
     if (!tip_hash) throw StateError("NoTip");
     Header th = *archive_.header(t, *tip_hash);
     Body tb = *archive_.body(t, *tip_hash);
-    uint32_t height = *state_.height(t);
-    auto last_applied = [&](const std::vector<std::pair<uint32_t, std::pair<Hash32, uint32_t>>>& rows) -> std::optional<std::pair<Hash32, uint32_t>> {
-        // rev_iter in key (memcmp) order, first entry applied below this height
-        for (auto it = rows.rbegin(); it != rows.rend(); ++it)
-            if (it->second.second < height) return it->second;
-        return std::nullopt;
-    };
-    auto dep = last_applied(state_.deposit_blocks(t));
-    auto wd = last_applied(state_.bundle_event_blocks(t));
+    // The tip connected the mainchain events after its parent's prev_main_hash, up to and including its own
+    // (reorg_to_tip's batch), so disconnect those; all ancestors at genesis. 3c26d98 (thunder-rust v0.19.3), under both
+    // rule sets: the old window started after the newest deposit / bundle-event row applied below the tip and, when one
+    // block applied both, at the bundle event's (earlier) mainchain block, so a later deposit of the parent's was undone
+    // again and disconnect_2wpd threw "assert deposit block": the reorg never committed. Node-local, not consensus.
     std::optional<Hash32> start;
-    if (dep && !wd) start = dep->first;
-    else if (!dep && wd) start = wd->first;
-    else if (dep && wd) {
-        if (dep->second < wd->second) start = wd->first;
-        else if (dep->second > wd->second) start = dep->first;
-        else start = archive_.is_main_descendant(t, wd->first, dep->first) ? wd->first : dep->first;
+    if (th.prev_side_hash) {
+        auto ph = archive_.header(t, *th.prev_side_hash);
+        if (!ph) throw ArchiveError("NoHeader " + bt::hex_encode(*th.prev_side_hash));
+        start = ph->prev_main_hash;
     }
     TwoWayPegData d;
     auto anc = main_ancestors(t, th.prev_main_hash, start);

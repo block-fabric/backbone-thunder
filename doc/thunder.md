@@ -117,6 +117,14 @@ last surviving ancestor replace the kept ones on both. 169 raw RPC comparisons, 
 both `get_bmm_inclusions` of a kept block (RPC only): ours lacked the stale main block until
 restarted services re-sent it, then listed the two main blocks in another order.
 
+**The 2WPD window a disconnect undoes** (thunder-rust 3c26d98, v0.19.3): `disconnect_tip_` undoes the mainchain blocks
+after the parent's `prev_main_hash` up to the tip's own (all ancestors at genesis), the window `reorg_to_tip` connects.
+The old window (0.18.2 and 0.19.1) started after the newest deposit or bundle-event row applied below the tip and, when
+one block applied both, at the bundle event's earlier mainchain block; a child of a block whose window held a bundle
+event and then a later deposit could not be disconnected ("assert deposit block", their node panicked), so the node
+stayed on its tip while 0.19.3+ nodes reorged. Node-local (the chain that is valid is the same), so under both rule
+sets; their 0.18.x line never got it. Tests: `tests/test_thunder_reorg_2wpd.cpp`.
+
 ## Remaining for Thunder
 
 1. Live differential runs on the test machine (doc/differential-tests.md), especially RPC
